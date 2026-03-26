@@ -1,14 +1,171 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="variables.variablesaleatorias.MainController"
+      stylesheets="@styles.css"
+      styleClass="root-container">
 
-</AnchorPane>
+    <Label text="Generador de Variables Aleatorias" styleClass="app-title"/>
+
+    <TabPane fx:id="tabPane" styleClass="main-tabs" VBox.vgrow="ALWAYS">
+
+
+        <Tab text="Transformada Inversa" closable="false">
+            <ScrollPane fitToWidth="true" styleClass="scroll-pane">
+                <VBox spacing="16" styleClass="tab-content"
+                >
+
+                    <Label text="Transformada Inversa" styleClass="section-title"/>
+                    <Label text="Genera variables discretas asignando rangos de probabilidad acumulada a cada valor." styleClass="section-desc"/>
+
+                    <VBox styleClass="card" spacing="12">
+                        <Label text="Parámetros GCL" styleClass="card-title"/>
+                        <GridPane hgap="12" vgap="10" styleClass="param-grid">
+                            <TextField fx:id="mtiTxtA" promptText="a"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="mtiTxtC" promptText="c"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="mtiTxtM" promptText="m"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <TextField fx:id="mtiTxtSemilla" promptText="Semilla"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="mtiTxtExperimentos" promptText="Experimentos"
+                                       GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        </GridPane>
+                    </VBox>
+
+                    <VBox styleClass="card" spacing="12">
+                        <Label text="Distribución discreta" styleClass="card-title"/>
+                        <GridPane hgap="12" vgap="10">
+                            <TextField fx:id="mtiTxtValores" promptText="Valores: 1,2,3,4"
+                                       prefWidth="280"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="mtiTxtProbabilidades" promptText="Prob: 0.2,0.3,0.1,0.4"
+                                       prefWidth="280"
+                                       GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        </GridPane>
+                    </VBox>
+
+                    <Button text="Calcular MTI" onAction="#calcularMTI" styleClass="btn-primary"/>
+
+                    <HBox spacing="12">
+                        <VBox spacing="6" HBox.hgrow="ALWAYS">
+                            <Label text="Resultados por experimento" styleClass="table-label"/>
+                            <TableView fx:id="mtiTablaResultados" prefHeight="220" styleClass="data-table">
+                                <columns>
+                                    <TableColumn fx:id="mtiColNo"  text="No"  prefWidth="60"/>
+                                    <TableColumn fx:id="mtiColRi"  text="Ri"  prefWidth="120"/>
+                                    <TableColumn fx:id="mtiColX"   text="X"   prefWidth="80"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                        <VBox spacing="6" prefWidth="220">
+                            <Label text="Frecuencias" styleClass="table-label"/>
+                            <TableView fx:id="mtiTablaFrecuencias" prefHeight="220" styleClass="data-table">
+                                <columns>
+                                    <TableColumn fx:id="mtiColValor"    text="X"        prefWidth="80"/>
+                                    <TableColumn fx:id="mtiColCantidad" text="Cantidad" prefWidth="100"/>
+                                </columns>
+                            </TableView>
+                        </VBox>
+                    </HBox>
+
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+
+        <Tab text="Convolución" closable="false">
+            <ScrollPane fitToWidth="true" styleClass="scroll-pane">
+                <VBox spacing="16" styleClass="tab-content">
+
+                    <Label text="Convolución" styleClass="section-title"/>
+                    <Label text="Suma de variables aleatorias independientes. Cada distribución genera su propio valor y se acumulan." styleClass="section-desc"/>
+
+                    <VBox styleClass="card" spacing="12">
+                        <Label text="Parámetros GCL compartido" styleClass="card-title"/>
+                        <GridPane hgap="12" vgap="10">
+                            <TextField fx:id="convTxtA"        promptText="a"           GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="convTxtC"        promptText="c"           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="convTxtM"        promptText="m"           GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <TextField fx:id="convTxtSemilla"  promptText="Semilla"     GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="convTxtN"        promptText="Experimentos" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        </GridPane>
+                    </VBox>
+
+                    <VBox styleClass="card" spacing="12">
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label text="Distribuciones a sumar" styleClass="card-title" HBox.hgrow="ALWAYS"/>
+                            <Button text="Agregar distribución" onAction="#agregarDistribucionConv" styleClass="btn-secondary"/>
+                        </HBox>
+                        <Label text="Cada fila define una distribución Exponencial con su propio Î»." styleClass="hint"/>
+                        <VBox fx:id="convDistribuciones" spacing="8"/>
+                    </VBox>
+
+                    <Button text="Calcular Convolución" onAction="#calcularConvolucion" styleClass="btn-primary"/>
+
+                    <VBox spacing="6">
+                        <Label text="Resultados" styleClass="table-label"/>
+                        <TableView fx:id="convTablaResultados" prefHeight="240" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="convColNo"        text="No"          prefWidth="60"/>
+                                <TableColumn fx:id="convColValor"     text="Valor sum."  prefWidth="160"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+
+        <Tab text="Composición" closable="false">
+            <ScrollPane fitToWidth="true" styleClass="scroll-pane">
+                <VBox spacing="16" styleClass="tab-content">
+
+                    <Label text="Composición" styleClass="section-title"/>
+                    <Label text="Selecciona una distribución aleatoriamente según probabilidades. Solo una es evaluada por experimento." styleClass="section-desc"/>
+
+                    <VBox styleClass="card" spacing="12">
+                        <Label text="Parámetros GCL (selección)" styleClass="card-title"/>
+                        <GridPane hgap="12" vgap="10">
+                            <TextField fx:id="compTxtA"       promptText="a"            GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="compTxtC"       promptText="c"            GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <TextField fx:id="compTxtM"       promptText="m"            GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                            <TextField fx:id="compTxtSemilla" promptText="Semilla"      GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="compTxtN"       promptText="Experimentos" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        </GridPane>
+                    </VBox>
+
+                    <VBox styleClass="card" spacing="12">
+                        <HBox spacing="12" alignment="CENTER_LEFT">
+                            <Label text="Distribuciones con probabilidad de selección" styleClass="card-title" HBox.hgrow="ALWAYS"/>
+                            <Button text="Agregar distribución" onAction="#agregarDistribucionComp" styleClass="btn-secondary"/>
+                        </HBox>
+                        <Label text="La suma de probabilidades debe ser 1.0. Cada distribución usa su propio Î» y semilla." styleClass="hint"/>
+                        <VBox fx:id="compDistribuciones" spacing="8"/>
+                    </VBox>
+
+                    <Button text="Calcular Composición" onAction="#calcularComposicion" styleClass="btn-primary"/>
+
+                    <VBox spacing="6">
+                        <Label text="Resultados" styleClass="table-label"/>
+                        <TableView fx:id="compTablaResultados" prefHeight="240" styleClass="data-table">
+                            <columns>
+                                <TableColumn fx:id="compColNo"     text="No"           prefWidth="60"/>
+                                <TableColumn fx:id="compColValor"  text="Valor gen."   prefWidth="160"/>
+                                <TableColumn fx:id="compColDist"   text="Distribución" prefWidth="160"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                </VBox>
+            </ScrollPane>
+        </Tab>
+
+    </TabPane>
+
+</VBox>
