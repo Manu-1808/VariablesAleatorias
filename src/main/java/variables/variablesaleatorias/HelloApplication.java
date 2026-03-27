@@ -13,7 +13,6 @@ public class HelloApplication extends Application {
         FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("Main.fxml"));
         Scene scene = new Scene(fxmlLoader.load(), 1200,950);
 
-        // Configurar para pantalla completa
         stage.setTitle("Generador de Variables Aleatorias");
         stage.setScene(scene);
         stage.show();
